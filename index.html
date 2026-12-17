@@ -1,136 +1,121 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vytas' Portfolio</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Poppins', sans-serif;
-            margin: 0;
-            padding: 0;
-            background-color: #f4f4f4;
-            color: #333;
-        }
-        header {
-            background: url('nature_banner.jpg') no-repeat center center/cover;
-            color: white;
-            padding: 60px 10%;
-            text-align: center;
-        }
-        nav {
-            background: #007acc;
-            text-align: center;
-            padding: 10px;
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-        }
-        nav a {
-            color: white;
-            margin: 0 15px;
-            text-decoration: none;
-            font-weight: bold;
-            padding: 8px 15px;
-            transition: 0.3s;
-        }
-        nav a:hover {
-            background: white;
-            color: #007acc;
-            border-radius: 5px;
-        }
-        .container {
-            max-width: 1200px;
-            margin: auto;
-            padding: 20px;
-        }
-        .about, .project {
-            background: white;
-            padding: 20px;
-            margin: 20px 0;
-            border-radius: 8px;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-        }
-        .projects {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 20px;
-        }
-        .project img {
-            width: 100%;
-            border-radius: 8px;
-        }
-        footer {
-            background: #007acc;
-            color: white;
-            text-align: center;
-            padding: 20px;
-            margin-top: 20px;
-        }
-        .socials {
-            margin-top: 10px;
-        }
-        .socials a {
-            color: white;
-            text-decoration: none;
-            margin: 0 10px;
-            font-size: 1.2em;
-        }
-        .project.pulsr-ai {
-            background-color: black;
-            color: white; /* Optional: for better text visibility */
-        }
-
-        .project.pulsr-ai a {
-    color: #4da8ff; /* Optional: to make links visible on black */
-        }
-
-        .project.pulsr-ai a:hover {
-            color: #a6d7ff; /* Slight color change on hover */
-        }
-
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vytas Subacius, embedded and autonomous systems</title>
+<meta name="description" content="Projects by Vytas Subacius, a computer engineering senior at UMass Amherst: a UAV relay swarm, PCB inspection on a microcontroller, an electronic nose and a long-range quadcopter.">
+<link rel="canonical" href="https://vsubacius.github.io/">
+<meta property="og:title" content="Vytas Subacius">
+<meta property="og:description" content="Embedded and autonomous systems: drones, sensor hardware, and small models that run on the chip.">
+<meta property="og:image" content="https://vsubacius.github.io/assets/img/card.png">
+<meta property="og:url" content="https://vsubacius.github.io/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#d3e2cb">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/b612-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
-    <header style="background: url('nature_banner.jpg') no-repeat center center/cover;">
-        <h1>Vytas Subacius</h1>
-        <p>Rising Junior Computer Engineer | UMass Amherst</p>
-    </header>
-    <nav>
-        <a href="#about">About</a>
-        <a href="#projects">Projects</a>
-        <a href="Vytas_Resume.pdf" target="_blank">Resume</a>
+<a class="skip" href="#projects">Skip to projects</a>
+
+<header class="hero">
+  <canvas id="chart" role="img" aria-label="Chart view of a recorded simulator run: six UAVs pass radio traffic to a command post while a jammer moves through the area"></canvas>
+  <div class="wrap">
+    <nav aria-label="Main">
+      <a href="#projects">Projects</a>
+      <a href="#experience">Experience</a>
+      <a href="Vytas_Resume.pdf">Resume</a>
     </nav>
-    <div class="container">
-        <section id="about" class="about">
-            <h2>About Me</h2>
-            <p>Hello! I'm Vytas, a passionate Computer Engineer with a deep interest in aerospace, AI, robotics, and more. My mission is to push the boundaries of technology and create innovative solutions that make a difference.</p>
-        </section>
-        <section id="projects">
-            <h2>My Projects</h2>
-            <div class="projects">
-                <div class="project">
-                    <img src="Drone_Project.jpg" alt="Drone Project">
-                    <h3>Autonomous Drone</h3>
-                    <p>Built an AI-powered autonomous drone with object detection and flight stabilization.</p>
-                    <a href="https://github.com/vsubacius/AutonomousDrone/wiki" target="_blank">View on GitHub</a>
-                </div>
-                <div class="project pulsr-ai">
-                    <img src="pulsr_AI.png" alt="PulsR AI Project">
-                    <h3>PulsR AI Web Portal</h3>
-                    <p>A Web3-powered AI platform for secure and decentralized access to private AI models.</p>
-                    <a href="https://github.com/vsubacius/PulsRwebportal" target="_blank">View on GitHub</a>
-                </div>
-            </div>
-        </section>
+    <div class="intro">
+      <h1>Vytas Subacius</h1>
+      <p class="lead">I build embedded and autonomous systems: drones, sensor hardware, and small models that run on the chip itself.</p>
+      <p>Computer engineering senior at UMass Amherst, graduating May 2027.</p>
+      <p class="links"><a href="mailto:subaciusvytas@gmail.com">Email</a> <a href="https://github.com/vsubacius">GitHub</a> <a href="https://www.linkedin.com/in/vytas-subacius/">LinkedIn</a></p>
     </div>
-    <footer>
-        <p>&copy; 2025 Vytas Subacius</p>
-        <div class="socials">
-            <a href="https://github.com/vsubacius" target="_blank">GitHub</a>
-            <a href="https://www.linkedin.com/in/vytas-subacius333/" target="_blank">LinkedIn</a>
-        </div>
-    </footer>
+    <div class="caption">
+      <p>A recorded run from my swarm simulator. Six drones relay traffic from squads (squares) and shelters to a command post while a jammer hunts for their busiest channels. Links on a jammed channel turn magenta, and the ring is how far the jammer can sense.</p>
+      <p><button id="toggle" type="button">Pause</button> <a href="uav-swarm/replay/">Open the run in 3D</a></p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="projects" class="wrap" aria-labelledby="h-projects">
+    <h2 id="h-projects">Projects</h2>
+
+    <article class="project">
+      <div class="text">
+        <h3>UAV relay swarm</h3>
+        <p>When the cell towers are down, a few drones can carry radio traffic back to a command post, until someone jams them. I wrote the radio simulator and trained six drones with multi-agent reinforcement learning to keep adapting as the threat changes.</p>
+        <p>Against a jammer that hunts the busiest channels, the learned policy gets 60% of priority-weighted traffic through on time, and a fixed rule gets 51%. Against a jammer that stays on two channels the fixed rule still wins, 87% to 81%.</p>
+        <p class="made">Solo course project in Python and PyTorch</p>
+        <p class="links"><a href="uav-swarm/replay/">3D replay</a> <a href="uav-swarm/">System model</a> <a href="https://github.com/vsubacius/ECE527_Project">Code</a></p>
+      </div>
+      <figure><a href="uav-swarm/"><img src="assets/img/uav-swarm.jpg" width="1400" height="840" alt="3D model of six linked UAVs, ground units and shelters, with a red dome marking the jammer's range"></a></figure>
+    </article>
+
+    <article class="project">
+      <div class="text">
+        <h3>PCB inspection on a $10 chip</h3>
+        <p>An ESP32-S3 that finds defects in bare circuit boards. It takes a phone photo over Wi-Fi, compares it with a known-good board, and runs a 61,000-parameter network only on the tiles that differ.</p>
+        <p>Skipping the matching tiles cuts classification from 539 to 169 ms on stored test boards. On phone photos it finds 29 of 37 defects, with far too many false alarms from glare and misalignment. That is the part to fix next.</p>
+        <p class="made">C++, PyTorch and ESP-DL, with Joshua Dai and Sze Nga Wong</p>
+        <p class="links"><a href="https://github.com/vsubacius/PCBerrorDetection">Code</a> <a href="https://github.com/vsubacius/PCBerrorDetection/blob/main/paper/ECE690D_Final_Report.pdf">Report</a></p>
+      </div>
+      <figure><img src="assets/img/pcb.png" width="1288" height="640" loading="lazy" alt="Two black and white copper patterns. The second has differences in red and blue and yellow boxes around flagged tiles"><figcaption>Left, the known-good copper. Right, what changed on the board under test, with the tiles the chip flagged.</figcaption></figure>
+    </article>
+
+    <article class="project">
+      <div class="text">
+        <h3>SNIFF, an electronic nose</h3>
+        <p>A portable device for classifying odors, with an eight-sensor gas array and a hub board we designed. A valve switches between clean and sample air, so every reading has a baseline.</p>
+        <p>I work on sensor selection and how the hardware fits together. The 3D model uses our KiCad board file, and you can take the device apart in the browser.</p>
+        <p class="made">Senior design project, team of six, finishing spring 2027</p>
+        <p class="links"><a href="sniff/">3D assembly</a></p>
+      </div>
+      <figure><a href="sniff/"><img src="assets/img/sniff.jpg" width="1180" height="1000" loading="lazy" alt="Exploded 3D view of the SNIFF device: lid, dev board, hub PCB, valve, servo and two air intakes"></a></figure>
+    </article>
+
+    <article class="project">
+      <div class="text">
+        <h3>Project Wigand</h3>
+        <p>A 7-inch long-range quadcopter I built from parts, with a SpeedyBee F405 flight controller, GPS and compass, and an ExpressLRS radio link.</p>
+        <p>It flies manually today. Autonomous waypoint flight is the goal and is not done yet.</p>
+        <p class="made">Personal project, named after the baptismal name of Grand Duke Vytautas</p>
+        <p class="links"><a href="https://github.com/vsubacius/AutonomousDrone/wiki">Build log</a></p>
+      </div>
+      <figure><img src="assets/img/wigand.jpg" width="1400" height="1050" loading="lazy" alt="Quadcopter with green 3D-printed parts on a kitchen counter, snow packed around its motors"><figcaption>After an early test flight ended in the snow.</figcaption></figure>
+    </article>
+
+    <div class="more">
+      <h3>Smaller things</h3>
+      <ul>
+        <li><a href="https://github.com/vsubacius/ECE527_Project/tree/main/hw4">Jamming as a game</a>. Finds every pure Nash equilibrium of the swarm against a jammer by checking about 3 million joint actions.</li>
+        <li><a href="https://github.com/vsubacius/JfkDocumentScraper">JFK document scraper</a>. Collects and zips the 2,300+ PDFs of a government records release.</li>
+        <li><a href="https://github.com/vsubacius/PulsRwebportal">PulsR</a>. A web store for AI tools with Solana wallet checkout.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="experience" class="wrap" aria-labelledby="h-exp">
+    <h2 id="h-exp">Experience</h2>
+    <dl class="jobs">
+      <div><dt>Customer Engineer Intern, nexos.ai</dt><dd class="when">Summer 2026, Vilnius</dd><dd>Built a Looker analytics integration and backend features in Go, and turned customer needs into requirements for the engineering team.</dd></div>
+      <div><dt>IT Student Consultant, UMass Amherst</dt><dd class="when">2025 to now</dd><dd>Work support tickets for hardware, software and network problems.</dd></div>
+      <div><dt>Software Intern, EffortlessHome</dt><dd class="when">Summer 2024</dd><dd>Wrote a Home Assistant plugin and a PHP auto-mailer, deployed with Docker.</dd></div>
+    </dl>
+    <p class="tools">I mostly work in C, C++ and Python, on ESP32, STM32 and AVR, with KiCad, Docker and Linux around them.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><a href="mailto:subaciusvytas@gmail.com">subaciusvytas@gmail.com</a></p>
+    <p class="links"><a href="Vytas_Resume.pdf">Resume</a> <a href="https://github.com/vsubacius">GitHub</a> <a href="https://www.linkedin.com/in/vytas-subacius/">LinkedIn</a></p>
+  </div>
+</footer>
+<script src="assets/chart.js" defer></script>
 </body>
 </html>
