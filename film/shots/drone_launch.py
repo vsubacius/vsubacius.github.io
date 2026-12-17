@@ -4,8 +4,13 @@ From film/ run
     python render.py drone_launch --still drone_launch.png --save drone_launch.blend
 
 DRONE moves the whole aircraft in metres. Its nose points along local -Y.
-The four Rotor empties turn about their own Z axes. The short exposure
-streaks, airborne debris and volume are static. No keyframes are set.
+The four Rotor empties turn about their own Z axes.
+
+Animation (added after the still was approved, see _animate at the end):
+  0-1 s    the drone rests on the pad, props still
+  1-2.5 s  props spin up, the downwash mist and needles lift
+  2.3-4 s  lift-off to a low hover
+  5.4-8 s  climbs away through the clearing while the camera follows
 """
 import math
 import random
@@ -19,7 +24,7 @@ from forest import (
     steel, web,
 )
 
-FRAMES = 192  # Preserve the render.py interface. Every frame has the same pose.
+FRAMES = 192  # 8 s at 24 fps
 EXPOSURE = -.48
 STILL_SWEEP = True  # Switch off when using Cycles motion blur with animated rotors.
 PI = math.pi
@@ -681,3 +686,145 @@ def build():
                  (x + .057, y, g + .309), 33, focus=bird.location, fstop=8.0)
     cam.data.dof.focus_object = bird
     _organize(bird, pad, scout, cam)
+
+
+# ---- animation ---------------------------------------------------------------
+_build_still = build
+
+
+def _ease(t):
+    t = min(1, max(0, t))
+    return t*t*(3 - 2*t)
+
+
+def _ramp(f, a, b):
+    return _ease((f - a) / (b - a))
+
+
+def _scaled(socket_owner, nt, name, frames_values):
+    """Multiply what feeds socket_owner by a keyframed factor."""
+    link = socket_owner.links[0]
+    k = nt.nodes.new('ShaderNodeMath')
+    k.operation, k.name = 'MULTIPLY', name
+    nt.links.new(link.from_socket, k.inputs[0])
+    nt.links.new(k.outputs[0], socket_owner)
+    for f, v in frames_values:
+        k.inputs[1].default_value = v
+        k.inputs[1].keyframe_insert('default_value', frame=f)
+
+
+def _animate():
+    sc = bpy.context.scene
+    prefs = bpy.context.preferences.edit
+    sc.render.use_motion_blur, sc.render.motion_blur_shutter = True, .5
+    bird = bpy.data.objects['DRONE']
+    pad = bpy.data.objects['Landing pad']
+    cam = sc.camera
+
+    # The walker belongs to the next shot, where the drone finds them.
+    walker = bpy.data.objects['Scout | silhouette']
+    for o in [walker, *walker.children_recursive]:
+        o.hide_render = True
+
+    # Fly a world-aligned parent, so leaning is easy to reason about. Keep Astra's heading.
+    hover = bird.location.copy()
+    flight = _group('Flight', xyz=hover)
+    for c in bird.users_collection:
+        if flight.name not in c.objects:
+            c.objects.link(flight)
+    bird.parent, bird.location, bird.rotation_euler = flight, (0, 0, 0), (0, 0, bird.rotation_euler.z)
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+
+    def lowest(objs):
+        z = 1e9
+        for o in objs:
+            if o.type == 'MESH':
+                e = o.evaluated_get(dg)
+                z = min(z, min((e.matrix_world @ Vector(c)).z for c in e.bound_box))
+        return z
+    feet = lowest([o for o in bird.children_recursive if 'Landing foot' in o.name])
+    mat_top = max((pad.matrix_world @ Vector(c)).z for o in pad.children
+                  if o.name.startswith('Mat') for c in o.bound_box)
+    rest = hover.z - (feet - mat_top) + .001
+
+    x0, y0 = hover.x, hover.y
+    away = Vector((x0 + .35, y0 + 1.7, rest + 2.5))
+
+    def pose(f):
+        lift = _ramp(f, 56, 98)
+        climb = _ramp(f, 130, 192)**1.4
+        p = Vector((x0, y0, rest + (hover.z - rest + .03)*lift))
+        p = p.lerp(away, climb)
+        bob = _ramp(f, 70, 100) * (1 - climb)
+        p += Vector((.012*math.sin(f*.11), .01*math.sin(f*.083 + 1), .008*math.sin(f*.17)))*bob
+        lean = (-.03*lift - .17*_ramp(f, 122, 150) + .07*_ramp(f, 160, 192),
+                .025*math.sin(f*.07)*bob + .04*_ramp(f, 125, 150))
+        return p, lean
+
+    prefs.keyframe_new_interpolation_type = 'LINEAR'
+    for f in range(1, FRAMES + 1):
+        p, (rx, ry) = pose(f)
+        flight.location, flight.rotation_euler = p, (rx, ry, 0)
+        flight.keyframe_insert('location', frame=f)
+        flight.keyframe_insert('rotation_euler', frame=f)
+
+    # Props: still, then spinning up. A turn per frame of 0.75 rad keeps the blades readable.
+    spin = [0.0]
+    for f in range(2, FRAMES + 1):
+        spin.append(spin[-1] + .75*_ramp(f, 24, 60))
+    for label, direction in (('FL', 1), ('FR', -1), ('RL', -1), ('RR', 1)):
+        rotor = bpy.data.objects['Rotor ' + label]
+        phase = rotor.rotation_euler.z
+        for f in range(1, FRAMES + 1):
+            rotor.rotation_euler.z = phase + direction*spin[f - 1]
+            rotor.keyframe_insert('rotation_euler', index=2, frame=f)
+
+    # Solid blades at rest, blurred blades at speed.
+    blade = bpy.data.materials['Smoke polycarbonate'].node_tree.nodes['Mix Shader'].inputs[0]
+    for f, v in ((1, .8), (30, .8), (60, .29)):
+        blade.default_value = v
+        blade.keyframe_insert('default_value', frame=f)
+    nt = bpy.data.materials['Shutter | smoke'].node_tree
+    _scaled(nt.nodes['Mix Shader'].inputs[0], nt, 'Spin', ((1, 0), (30, 0), (60, 1)))
+    nt = bpy.data.materials['Downwash | suspended mist'].node_tree
+    _scaled(nt.nodes['Volume Scatter'].inputs['Density'], nt, 'Downwash',
+            ((1, 0), (34, 0), (72, 1), (130, 1), (192, .35)))
+
+    # Needles blown off the pad.
+    prefs.keyframe_new_interpolation_type = 'BEZIER'
+    swirl = _group('Wash swirl', pad)
+    for o in [c for c in pad.children if c.name.startswith('Rotor wash | needles')]:
+        o.parent = swirl
+    swirl.hide_render = True
+    swirl.keyframe_insert('hide_render', frame=1)
+    swirl.hide_render = False
+    swirl.keyframe_insert('hide_render', frame=44)
+    for o in swirl.children:
+        o.hide_render = True
+        o.keyframe_insert('hide_render', frame=1)
+        o.hide_render = False
+        o.keyframe_insert('hide_render', frame=44)
+    for f, rot, xy, z in ((44, 0, .7, .45), (100, 1.1, 1.12, 1.15), (192, 2.6, 1.45, 1.7)):
+        swirl.rotation_euler.z, swirl.scale = rot, (xy, xy, z)
+        swirl.keyframe_insert('rotation_euler', index=2, frame=f)
+        swirl.keyframe_insert('scale', frame=f)
+
+    # Camera: aim at the drone with a little lag, and crane up as it climbs.
+    aim = _group('Camera aim')
+    track = cam.constraints.new('TRACK_TO')
+    track.target, track.track_axis, track.up_axis = aim, 'TRACK_NEGATIVE_Z', 'UP_Y'
+    start = cam.location.copy()
+    end = start + Vector((.12, -.42, .38))
+    look0 = Vector((x0 + .045, y0, rest + .09))
+    for f in range(1, FRAMES + 1, 3):
+        drone_then = pose(max(1, f - 8))[0]
+        aim.location = look0 + (drone_then - Vector((x0, y0, rest)))*.82
+        aim.keyframe_insert('location', frame=f)
+        cam.location = start.lerp(end, _ramp(f, 60, 192))
+        cam.keyframe_insert('location', frame=f)
+
+
+def build():
+    _build_still()
+    _animate()
