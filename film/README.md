@@ -66,4 +66,4 @@ python render.py scanner --time            # how long will the film take on this
 python render.py scanner --frames frames   # whole clip, continues where it stopped
 ```
 
-On a two-core machine without a GPU, a 1280x720 still takes about 3.5 minutes.
+At 1280x720 with 32 samples, a frame takes about 7 s on a Colab T4 and about 3.5 min on a two-core CPU.

@@ -29,6 +29,7 @@ print('Rendering on', used, flush=True)
 w, h = map(int, a.size.split('x')); r = sc.render; r.resolution_x, r.resolution_y, r.resolution_percentage = w, h, 100; r.fps = 24
 r.use_persistent_data = True; r.image_settings.file_format = 'PNG'; sc.frame_start, sc.frame_end = 1, shot.FRAMES
 cy.samples = a.samples; cy.use_adaptive_sampling = True; cy.adaptive_threshold = .03; cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'
+cy.denoising_use_gpu = cy.device == 'GPU'   # denoising on Colab's CPU was 70% of each frame
 cy.max_bounces = 5; cy.diffuse_bounces = cy.glossy_bounces = 2; cy.volume_bounces = 0; cy.sample_clamp_indirect = 3
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = shot.EXPOSURE
 
