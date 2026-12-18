@@ -1,69 +1,83 @@
-# Overwatch film kit
+# OVERWATCH
 
-A short concept film set in a dark forest: a motion scanner on a tree detects someone, a drone launches and finds
-them, and a person in XR glasses sees the result from the darkness. It is a visual only. Nothing here detects,
-tracks or controls anything.
+A silent concept film by Vytas Subacius. A tree-mounted sensor notices a walker in a moonlit forest. Project Wigand lifts off, spots the walker from the air and relays the sighting to a soldier’s XR glasses.
 
-**Target look:** [`reference/scanner_shot.jpg`](reference/scanner_shot.jpg), rendered from this code.
+[Watch the animatic](out/animatic.mp4) · [Open the render notebook in Colab](https://colab.research.google.com/github/vsubacius/vsubacius.github.io/blob/overwatch-film/film/render_colab.ipynb)
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/vsubacius/vsubacius.github.io/blob/overwatch-film/film/render_colab.ipynb)
+This is a scripted Blender visualization. All positions and effects are authored within the film. The kit contains no detection, tracking or flight-control software.
 
-## Your task: the drone launch shot
+## The cut
 
-Finish `shots/drone_launch.py`. It already has the clearing, the lights and a camera. The drone is only a grey block.
+| Shot | File | Frames at 24 fps | Action | Still |
+| --- | --- | ---: | --- | --- |
+| 1 | [Scanner](shots/scanner.py) | 192 · 8 s | A slow push-in. A faint wave reaches the walker, focus shifts, the diode turns amber and the antenna sends a pulse. | [Detection](reference/scanner.png) |
+| 2 | [Launch](shots/drone_launch.py) | 156 · 6.5 s | Wigand spins up, kicks debris off the pad and climbs away. Cut before the empty tail. | [Lift-off](reference/liftoff.png) |
+| 3 | [Aerial](shots/drone_spot.py) | 168 · 7 s | Hover above the gap. At frame 61 cut to the lower, downward-looking camera. A thermal view reveals the walker. | [Thermal view](reference/drone_spot.png) |
+| 4 | [Observer](shots/soldier.py) | 72 · 3 s | A helmet, field pack and glasses in deep shadow. The display wakes. | [Glasses](reference/soldier.png) |
+| 5 | [Glasses POV](shots/soldier_pov.py) | 240 · 10 s | Follow the right-edge arrow. The walker’s outline appears through granite, with the aerial feed in the corner. | [Reveal](reference/soldier_pov.png) |
 
-1. **Model the real drone** inside `drone()`, from [`reference/wigand.jpg`](reference/wigand.jpg). It is a 7-inch
-   long-range quad:
-   - flat black carbon plates with visible thickness, held apart by standoffs
-   - four long thin arms in an X, about 0.30 m from motor to motor on the diagonal
-   - bell-shaped motors, and three-blade props 0.178 m across in smoky translucent plastic
-   - a flight controller and speed controller stack in the middle, with visible wiring
-   - bright green 3D-printed parts, small camera at the nose, GPS puck, one tall thin antenna at the back
-   - no prop guards and no smooth consumer-drone shell
-2. **Light and frame it** so the X shape reads at once: a three-quarter view from slightly above, with a moonlit
-   edge along the arms. The drone should fill about a third of the frame width.
-3. **Sell the lift-off:** motion-blurred props, needles and fog pushed outward, the landing pad below.
-4. **Send one 1280x720 still first.** Animate only after the still is approved.
+The five shots contain 828 source frames. Two ten-frame dissolves overlap shots 1–3. Hard cuts introduce the soldier and their view. Fades at the beginning and end sit inside the shots. The 48-frame end card brings the total to **856 frames, or 35.67 seconds**.
 
-Deliver the changed `shots/drone_launch.py` (and a `.blend`, using `--save`), not only a picture. The shot has to be
-animated later.
+The animatic uses 138 Blender renders at 384×216 and eight samples. Each picture holds for six frames. The editor scales the preview to 1280×720, draws the display at that size from the cached passes and renders the fades and card at 24 fps.
 
-## Rules that keep the shots matching
+## Render the film on Colab
 
-- Do not change `forest.py`. Every shot shares it. Put new things in the shot file.
-- Stay at night: cool moonlight, fog, dark foreground. Only two things may glow: pale cyan for sensing and data,
-  warm orange for the detected person in display views.
-- Build everything in code. If you add an outside model or texture, use only CC0 files and list them here.
-- No weapons, crosshairs or fake scrolling code. People are silhouettes without faces.
+Select an L4 runtime. Run cells 1 and 2 in [render_colab.ipynb](render_colab.ipynb), then cell 5. The still and timing checks are optional. Confirm that the renderer reports CUDA or OPTIX. The default is 1280×720 at 48 samples.
 
-## The six shots
+The notebook clones only the `overwatch-film` branch. It saves each completed frame and its reusable passes under `MyDrive/overwatch/film_v1_1280x720_48spp/<shot>/`. After a disconnect, rerun setup and cell 5 with the same settings. Existing numbered PNGs are skipped. Choose a new version folder if the underlying Blender scene changes. The editor writes `film/out/overwatch.mp4`, then the notebook copies it to `MyDrive/overwatch/overwatch.mp4`.
 
-| | Shot | File |
-| --- | --- | --- |
-| 1 | Slow push in on the scanner | `shots/scanner.py` |
-| 2 | The scanner detects a person far off between the trees | `shots/scanner.py` is the base |
-| 3 | The drone lifts off from a clearing | `shots/drone_launch.py`, to finish |
-| 4 | Straight down from the drone, thermal view, one warm figure | to do |
-| 5 | High and wide: scanner, drone and observer linked by light | to do |
-| 6 | The glasses light the edge of a face in the dark, then we see through them | to do |
+## Local workflow
 
-## Files
-
-| File | Purpose |
-| --- | --- |
-| `forest.py` | The shared set, plus `person()`, `scanner()`, `light()`, `shaft()` and `camera()` |
-| `render.py` | Renders a still, a clip or a timing test. Picks the GPU by itself |
-| `render_colab.ipynb` | Runs it all on Google Colab and saves to Google Drive |
-
-## Run it without Colab
-
-Needs Python 3.13.
+Use Python 3.13, FFmpeg with libx264, ffprobe and the DejaVu Sans system font. Run from `film/`.
 
 ```bash
-pip install bpy==5.3.1 numpy
-python render.py drone_launch --still drone.png --save drone.blend
-python render.py scanner --time            # how long will the film take on this machine?
-python render.py scanner --frames frames   # whole clip, continues where it stopped
+python -m pip install bpy==5.3.1 numpy pillow
+python render.py scanner --still detection.png --frame 149 --samples 48
+python render.py drone_spot --still aerial.png --frame 121
+python render.py soldier --time
 ```
 
-At 1280x720 with 32 samples, a frame takes about 7 s on a Colab T4 and about 3.5 min on a two-core CPU.
+To build the full movie from scratch, render in story order so the last shot can use frames from the aerial shot.
+
+```bash
+set -e
+for shot in scanner drone_launch drone_spot soldier soldier_pov; do
+    python render.py "$shot" --size 1280x720 --samples 48 \
+        --frames "frames/$shot" --feed frames/drone_spot
+done
+python edit.py --root frames
+```
+
+The editor also accepts five 24 fps MP4s named after the shots, such as `clips/scanner.mp4`. Use `python edit.py --root clips`. It keeps 1920×1080 if all five clips are that size, otherwise it outputs 1280×720. Both use silent H.264, yuv420p and fast start.
+
+To rebuild the rough cut separately, use a different frame root.
+
+```bash
+set -e
+for shot in scanner drone_launch drone_spot soldier soldier_pov; do
+    python render.py "$shot" --size 384x216 --samples 8 --step 6 \
+        --frames "frames/preview/$shot" --feed frames/preview/drone_spot
+done
+python edit.py --root frames/preview --animatic
+```
+
+## Changing the display
+
+[shots/staging.py](shots/staging.py) provides the jointed walk cycle, ground contact, isolated walker view layer and camera projection. [display.py](display.py) uses Pillow to composite clean plates, projected coordinates and alpha masks. The range is the distance from each camera to the walker’s torso in Blender metres. The POV mask is rendered independently of the rock. The last layer adds the glasses graphics and inset. A standalone POV still uses the saved thermal reference when no feed directory is supplied.
+
+The numbered PNGs are finished frames. The corresponding `_layers` folder holds clean plates, projection data and any required mattes. A still keeps these passes only when requested with `--layers PATH`. After changing a label, color or outline, run the relevant commands below to update the sequence without Blender. Recompose the POV after changing the aerial feed.
+
+```bash
+python display.py frames/drone_spot
+python display.py frames/soldier_pov --feed frames/drone_spot
+python edit.py --root frames
+```
+
+## Shared look and assets
+
+- Keep [forest.py](forest.py) unchanged. Trees, terrain, fog, sun and the scanner are shared. New staging belongs in the shots or in separate helpers.
+- Preserve cool moonlight and dark foregrounds. Cyan represents sensing and display data. Amber represents the walker and the detection state.
+- People remain faceless. The walker only walks. No weapons, crosshairs, reticles or scrolling code.
+- [Scanner reference](reference/scanner_shot.jpg) · [Wigand photo](reference/wigand.jpg) · [Original launch reference](reference/drone_launch.png). The aerial shot calls the same `drone()` as the launch.
+- All geometry and materials are procedural. No external models, textures or audio were added. Use only CC0 assets for future additions and list them here.
+- Keep frame sequences, Blender saves and large exports out of commits. Only small reference stills and the animatic belong in the review set.

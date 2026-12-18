@@ -24,7 +24,7 @@ from forest import (
     steel, web,
 )
 
-FRAMES = 192  # 8 s at 24 fps
+FRAMES = 156  # Cut at 6.5 s, preserving the original flight timing.
 EXPOSURE = -.48
 STILL_SWEEP = True  # Switch off when using Cycles motion blur with animated rotors.
 PI = math.pi

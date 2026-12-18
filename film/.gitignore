@@ -2,3 +2,6 @@ __pycache__/
 *.blend
 *.blend1
 frames/
+out/overwatch.mp4
+out/*.part.mp4
+_layers/
