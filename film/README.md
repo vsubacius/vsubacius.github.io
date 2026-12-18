@@ -81,3 +81,42 @@ python edit.py --root frames
 - [Scanner reference](reference/scanner_shot.jpg) · [Wigand photo](reference/wigand.jpg) · [Original launch reference](reference/drone_launch.png). The aerial shot calls the same `drone()` as the launch.
 - All geometry and materials are procedural. No external models, textures or audio were added. Use only CC0 assets for future additions and list them here.
 - Keep frame sequences, Blender saves and large exports out of commits. Only small reference stills and the animatic belong in the review set.
+
+## Portfolio hero
+
+[Open the hero notebook](https://colab.research.google.com/github/vsubacius/vsubacius.github.io/blob/hero-scroll/film/render_colab.ipynb) · [Watch the timing cut](out/hero-rough.mp4)
+
+On an L4, run **1, 2 and 6**. The two Cycles passes use 48 samples, adaptive sampling at 0.03 and OpenImageDenoise. The camera has a separate portrait framing so the prop tips and ground units survive the phone crop. Each pass has 390 frames at 24 fps (16.25 s). The measurements for the forest film suggest roughly 80–180 minutes for both passes together, plus encoding and Drive I/O. Time a few frames on the current GPU for a better estimate.
+
+The notebook uses a folder under `MyDrive/overwatch/hero_<revision>`. A new scene revision gets a new folder. After a disconnect run the same three cells. Valid completed PNGs are reused and incomplete frames are rendered again. If editing settings locally, use a fresh output folder when you change the scene or quality.
+
+Extract **hero-assets.zip** at the repository root, or copy just the following files from the Drive folder's `assets/hero/` into the same path on the site. Replace them together to keep projection and timing in sync.
+
+| Files | Role |
+| --- | --- |
+| `wide.mp4`, `phone.mp4` | H.264, 1280×720 and 720×1280, all keyframes, under 12 MB each |
+| `wide.webp`, `phone.webp` | Posters while the decoder loads |
+| `exploded.webp`, `swarm.webp` | Static pair for reduced motion, missing video or disabled JavaScript |
+| `labels.json` | Normalized top-left coordinates by aspect, frame and component, plus timing |
+
+Do not copy the work folders, PNGs or ZIP into Git. The page needs only a static HTTP server with byte-range support. The checked-in review movies include every frame, rendered at 480×270 or 270×480 with two samples and denoising, then scaled for the video encodes. The desktop poster and reduced-motion stills use 48 samples at 1280×720. The notebook replaces the movies and posters with native-resolution 48-sample output. The timing cut uses every sixth frame, played at 4 fps.
+
+### Local rendering
+
+From `film/`, use Python 3.13 with `bpy==5.3.1`, NumPy and Pillow, plus FFmpeg with libx264 and ffprobe on PATH.
+
+```sh
+python render_hero.py frames/hero/wide
+python render_hero.py frames/hero/phone --phone
+python encode_hero.py frames/hero ../assets/hero
+```
+
+To check the composition first, append `--only 0 108 183 336` to a render command. For a quick test use a separate directory and append `--width 480 --samples 2 --step 6` to both render commands and `--step 6` to the encoder. Use `--labels-only` to refresh projections without rendering. The six HTML labels in `index.html` follow the order of `ANCHORS` in `shots/hero.py`. Change their text without re-rendering. The receiver has no distinct visible model.
+
+### Shot and data
+
+Frames are zero-based. Wigand rests through 29, separates during 30–99, holds through 119, reassembles and lifts through 189. The pullback introduces the map through 279. The camera circles from roughly 40° off vertical, then settles overhead during 365–389. Only the propellers use the original kit's shutter sweeps.
+
+The map uses one Blender unit per kilometre, with a constant illustrative UAV height of 0.38 units and enlarged aircraft symbols. The recorded data contains no altitude. The hero interpolates the first nine intervals of `assets/sortie.json` at two intervals per second. Radio states change on recorded boundaries. Magenta marks a sender using a jammed channel. The relay parents stay fixed in the recording, while squad and shelter attachments switch. The separate live chart below the hero plays the full recording. The 60% and 51% figures are the project evaluation results.
+
+All geometry comes from the existing Wigand kit or the procedural scene. No external models, textures or fonts were added. The page reuses the site's B612 (SIL Open Font License 1.1).

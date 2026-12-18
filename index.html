@@ -16,30 +16,69 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/b612-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/hero.css">
+<link rel="preload" as="image" href="assets/hero/wide.webp" media="(orientation:landscape)">
+<link rel="preload" as="image" href="assets/hero/phone.webp" media="(orientation:portrait)">
+<script defer src="assets/hero.js"></script>
 </head>
 <body>
 <a class="skip" href="#projects">Skip to projects</a>
-
-<header class="hero">
-  <canvas id="chart" role="img" aria-label="Chart view of a recorded simulator run: six UAVs pass radio traffic to a command post while a jammer moves through the area"></canvas>
-  <div class="wrap">
+<header id="flight">
+  <div class="flight-view">
     <nav aria-label="Main">
       <a href="#projects">Projects</a>
       <a href="#experience">Experience</a>
       <a href="Vytas_Resume.pdf">Resume</a>
     </nav>
-    <div class="intro">
-      <h1>Vytas Subacius</h1>
-      <p class="lead">I build embedded and autonomous systems: drones, sensor hardware, and small models that run on the chip itself.</p>
-      <p>Computer engineering senior at UMass Amherst, graduating May 2027.</p>
-      <p class="links"><a href="mailto:subaciusvytas@gmail.com">Email</a> <a href="https://github.com/vsubacius">GitHub</a> <a href="https://www.linkedin.com/in/vytas-subacius/">LinkedIn</a></p>
+    <div class="stage">
+      <div class="screen">
+        <picture>
+          <source media="(orientation:portrait)" srcset="assets/hero/phone.webp">
+          <img src="assets/hero/wide.webp" width="1280" height="720" fetchpriority="high" alt="Project Wigand, my seven-inch quadcopter">
+        </picture>
+        <video muted playsinline preload="auto" aria-hidden="true"></video>
+        <div class="parts" hidden>
+          <svg aria-hidden="true"></svg>
+          <p><strong>Frame</strong>MK4, 7 inch</p>
+          <p><strong>Flight controller</strong>SpeedyBee F405 V3</p>
+          <p><strong>Speed controller</strong>SpeedyBee BL32 50A</p>
+          <p><strong>Camera</strong>RunCam Phoenix 2</p>
+          <p><strong>Video transmitter</strong>RUSH Solo Tank, 5.8 GHz</p>
+          <p><strong>GPS</strong>GEP-M1025Q with compass and barometer</p>
+        </div>
+      </div>
+      <div class="flight-copy">
+        <p class="eyebrow">UMass Amherst · Class of 2027</p>
+        <h1>Vytas Subacius</h1>
+        <p>I build drones, sensors and embedded systems.</p>
+        <p class="links"><a href="mailto:subaciusvytas@gmail.com">Email</a> <a href="https://github.com/vsubacius">GitHub</a> <a href="https://www.linkedin.com/in/vytas-subacius/">LinkedIn</a></p>
+      </div>
+      <p class="handoff" hidden>One drone I built. Six I simulated.</p>
+      <p class="outcome" hidden>Against a jammer targeting busy channels, my learned policy delivered <strong>60%</strong> of priority-weighted traffic on time. A fixed rule delivered <strong>51%.</strong></p>
     </div>
-    <div class="caption">
-      <p>A recorded run from my swarm simulator. Six drones relay traffic from squads (squares) and shelters to a command post while a jammer hunts for their busiest channels. Links on a jammed channel turn magenta, and the ring is how far the jammer can sense.</p>
-      <p><button id="toggle" type="button">Pause</button> <a href="uav-swarm/replay/">Open the run in 3D</a></p>
+    <div class="readout" aria-hidden="true">
+      <span>01 / 05</span><b>Project Wigand</b><div></div><span>Scroll ↓</span>
+    </div>
+    <div class="stills">
+      <figure><img src="assets/hero/exploded.webp" width="1280" height="720" alt="Wigand separated into frame, motors, camera, electronics and GPS"><figcaption>One drone I built.</figcaption></figure>
+      <figure><img src="assets/hero/swarm.webp" width="1280" height="720" alt="Six simulated drones relaying radio links around the jammer’s magenta sensing dome"><figcaption>Six I simulated.</figcaption></figure>
     </div>
   </div>
 </header>
+
+<section class="hero replay" aria-label="Live swarm chart">
+  <canvas id="chart" role="img" aria-label="Recorded simulation of six UAVs relaying radio traffic to a command post"></canvas>
+  <div class="wrap">
+    <div class="intro">
+      <h2>UAV relay swarm</h2>
+      <p class="lead">Six drones relay traffic from squads and shelters to a command post. The jammer hunts for their busiest channels.</p>
+      <p>Magenta links show jammed channels. The ring marks the jammer’s two-kilometre sensing range.</p>
+    </div>
+    <div class="caption">
+      <p><button id="toggle" type="button">Pause</button> <a href="uav-swarm/replay/">Open the run in 3D</a></p>
+    </div>
+  </div>
+</section>
 
 <main>
   <section id="projects" class="wrap" aria-labelledby="h-projects">
